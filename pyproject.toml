@@ -1,12 +1,14 @@
 [project]
 name = "ytnv"
 version = "0.1.0"
-description = "Titles-only YouTube TUI: audio-first, no ads"
+description = "Audio-first YouTube client for the terminal"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-    { name = "lunix", email = "ironlukas1@gmail.com" }
+    { name = "lunix" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.28.1",
     "textual>=8.2.8",
@@ -17,5 +19,8 @@ dependencies = [
 ytnv = "ytnv.app:main"
 
 [build-system]
-requires = ["uv_build>=0.10.9,<0.11.0"]
+requires = ["uv_build>=0.10.9,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-include = ["docs/demo.svg", "tests/*.py"]

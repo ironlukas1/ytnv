@@ -372,7 +372,7 @@ class YtnvApp(App):
         Binding("t", "toggle_theme", "Theme", show=False),
     ]
 
-    def __init__(self, browser: str, play_cookies: bool):
+    def __init__(self, browser: str, play_cookies: bool, theme: str | None = None):
         super().__init__()
         self.browser = browser
         self.play_cookies = play_cookies
@@ -381,7 +381,7 @@ class YtnvApp(App):
         self.queue: list[Item] = []
         self.pos = -1
         self.pl_title = ""
-        self.theme_name = "tokyo-night"
+        self.theme_name = theme
 
     def compose(self) -> ComposeResult:
         with TabbedContent(initial="home"):
@@ -759,7 +759,7 @@ class YtnvApp(App):
 
     def load_theme(self) -> None:
         """Load saved theme from configuration file"""
-        saved = _load_theme()
+        saved = self.theme_name if self.theme_name in self.available_themes else _load_theme()
         if saved in self.available_themes:
             self.theme_name = saved
             self.theme = saved
@@ -793,22 +793,21 @@ def check(browser: str) -> int:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="ytnv", description="Titles-only YouTube client (audio-first, no ads)")
+    ap = argparse.ArgumentParser(prog="ytnv", description="Audio-first YouTube client for the terminal")
     ap.add_argument("--browser", default="firefox", help="browser to read YouTube login cookies from")
     ap.add_argument(
         "--profile",
         default=os.environ.get("YTNV_PROFILE"),
-        help="Firefox profile name to take the login from (default: $YTNV_PROFILE, else Firefox's default profile)",
+        help="Firefox profile name to take the login from (default: $YTNV_PROFILE, else yt-dlp selects the profile)",
     )
-    ap.add_argument("--play-cookies", action="store_true", help="pass cookies to yt-dlp too (age-restricted/members videos; ~1s slower start)")
-    ap.add_argument("--check", action="store_true", help="print account name and 10 homepage titles, then exit")
+    ap.add_argument(
+        "--play-cookies", action="store_true", help="also use browser cookies for playback through mpv and yt-dlp"
+    )
+    ap.add_argument("--check", action="store_true", help="print account name and up to 10 homepage titles, then exit")
     ap.add_argument("--theme", default=None, help="Set theme (e.g. tokyo-night, nord, gruvbox, dracula)")
     args = ap.parse_args()
     if args.profile:
         args.browser = f"{args.browser}:{firefox_profile_path(args.profile)}"
     if args.check:
         sys.exit(check(args.browser))
-    app = YtnvApp(args.browser, args.play_cookies)
-    if args.theme and args.theme in app.available_themes:
-        app.theme_name = args.theme
-    app.run()
+    YtnvApp(args.browser, args.play_cookies, args.theme).run()
